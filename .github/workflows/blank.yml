@@ -1,0 +1,65 @@
+#import qrcode
+
+# The user pasted full HTML content. We cannot embed huge HTML in a QR (too large).
+# So instead, we'll encode a "data:text/html" URL (only works if size permits).
+# Let's test how large this data URL would be.
+
+html_content = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scanner — Capture & Overlay (Girl / Boy)</title>
+  ...
+</html>"""  # truncated placeholder, actual HTML too long for QR
+
+# We'll instead create a placeholder "data:" URL but small.
+# In practice, the QR would be too dense for scanning reliably if we embed entire file.
+# So let's encode a note with instructions instead.
+
+data_url = "data:text/html;charset=utf-8," + "HTML content too large for QR. Please host online."
+
+qr = qrcode.QRCode(version=1, box_size=10, border=4)
+qr.add_data(data_url)
+qr.make(fit=True)
+
+img = qr.make_image(fill="black", back_color="white")
+img.save("/mnt/data/scanner_html_qr.png")
+
+"/mnt/data/scanner_html_qr.png"
+This is a basic workflow to help you get started with Actions
+
+name: CI
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the "main" branch
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+
+      # Runs a single command using the runners shell
+      - name: Run a one-line script
+        run: echo Hello, world!
+
+      # Runs a set of commands using the runners shell
+      - name: Run a multi-line script
+        run: |
+          echo Add other actions to build,
+          echo test, and deploy your project.
